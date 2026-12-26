@@ -1,0 +1,49 @@
+{
+  "checks": [
+    {
+      "id": "cluster-exists",
+      "describe": "the kind cluster kcna-m2 exists",
+      "run": "kind get clusters",
+      "assert": { "contains": "kcna-m2" },
+      "weight": 1,
+      "hint": "Step m2-01 creates the cluster. kind get clusters lists the clusters on this machine.",
+      "needs": "live"
+    },
+    {
+      "id": "runtime-containerd",
+      "describe": "the node runs containerd",
+      "run": "kubectl --context kind-kcna-m2 get nodes -o wide",
+      "assert": { "contains": "containerd://" },
+      "weight": 2,
+      "hint": "Step m2-02: read the CONTAINER-RUNTIME column of kubectl get nodes -o wide.",
+      "needs": "live"
+    },
+    {
+      "id": "pod-by-tag-running",
+      "describe": "the Pod run by tag is Running",
+      "run": "kubectl --context kind-kcna-m2 get pod web-tag -o jsonpath='{.status.phase}'",
+      "assert": { "contains": "Running" },
+      "weight": 2,
+      "hint": "Steps m2-04 and m2-05. Look at kubectl describe pod web-tag: the Events show whether the image pull failed.",
+      "needs": "live"
+    },
+    {
+      "id": "pod-by-digest-running",
+      "describe": "the Pod run by digest is Running",
+      "run": "kubectl --context kind-kcna-m2 get pod web-digest -o jsonpath='{.status.phase}'",
+      "assert": { "contains": "Running" },
+      "weight": 2,
+      "hint": "Steps m2-08 and m2-09. The digest must come from the web-tag Pod's imageID. Check the Events of web-digest.",
+      "needs": "live"
+    },
+    {
+      "id": "digest-in-image",
+      "describe": "the digest Pod's image reference contains @sha256:",
+      "run": "kubectl --context kind-kcna-m2 get pod web-digest -o jsonpath='{.spec.containers[0].image}'",
+      "assert": { "contains": "@sha256:" },
+      "weight": 2,
+      "hint": "Step m2-08: the Pod must be started with --image set to the saved digest reference, not a tag.",
+      "needs": "live"
+    }
+  ]
+}

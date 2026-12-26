@@ -1,0 +1,49 @@
+{
+  "checks": [
+    {
+      "id": "service-clusterip",
+      "describe": "the vote Service exists with type ClusterIP",
+      "run": "kubectl --context kind-kcna-m7 get service vote -o jsonpath='{.spec.type}'",
+      "assert": { "matches": "^ClusterIP$" },
+      "weight": 2,
+      "hint": "Step \"Put a Service in front of them\". Run kubectl get service vote and read TYPE. If it is missing, apply the Service manifest again.",
+      "needs": "live"
+    },
+    {
+      "id": "service-selector",
+      "describe": "the Service selects Pods labelled app=vote",
+      "run": "kubectl --context kind-kcna-m7 get service vote -o jsonpath='{.spec.selector.app}'",
+      "assert": { "matches": "^vote$" },
+      "weight": 1,
+      "hint": "Step \"Put a Service in front of them\". Run kubectl describe service vote and read the Selector line.",
+      "needs": "live"
+    },
+    {
+      "id": "dns-resolves",
+      "describe": "the client Pod resolves the full Service DNS name",
+      "run": "kubectl --context kind-kcna-m7 exec client -- nslookup vote.default.svc.cluster.local",
+      "assert": { "contains": "vote.default.svc.cluster.local" },
+      "weight": 2,
+      "hint": "Section \"Reach the Service by its DNS name\". Check that the client Pod is Running with kubectl get pod client, then run nslookup again.",
+      "needs": "live"
+    },
+    {
+      "id": "service-reachable",
+      "describe": "the client Pod gets the vote page through the Service name",
+      "run": "kubectl --context kind-kcna-m7 exec client -- wget -qO- http://vote",
+      "assert": { "contains": "<html" },
+      "weight": 2,
+      "hint": "Section \"Reach the Service by its DNS name\", the page fetch. Run kubectl get endpointslice and confirm at least one address is listed. A Pod that is not ready is left off the list.",
+      "needs": "live"
+    },
+    {
+      "id": "endpointslice-follows-scale",
+      "describe": "after scaling to one replica the EndpointSlice lists one address",
+      "run": "kubectl --context kind-kcna-m7 get endpointslice -l kubernetes.io/service-name=vote -o jsonpath='{.items[*].endpoints[*].addresses[0]}' | wc -w | tr -d ' '",
+      "assert": { "matches": "^1$" },
+      "weight": 2,
+      "hint": "Section \"Watch the EndpointSlice follow the Pods\". Run kubectl get pods -l app=vote and kubectl get endpointslice. Wait a few seconds for old Pods to finish terminating.",
+      "needs": "live"
+    }
+  ]
+}

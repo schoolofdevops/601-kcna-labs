@@ -1,0 +1,49 @@
+{
+  "checks": [
+    {
+      "id": "deployment-ready",
+      "describe": "the vote Deployment has 3 ready replicas",
+      "run": "kubectl --context kind-kcna-m4 get deployment vote -o jsonpath='{.status.readyReplicas}'",
+      "assert": { "matches": "^3$" },
+      "weight": 2,
+      "hint": "Steps m4-02 and m4-03. Run kubectl get deployment vote and read READY. Describe a Pod that is not ready and read its Events.",
+      "needs": "live"
+    },
+    {
+      "id": "image-rolled-back",
+      "describe": "the Deployment runs schoolofdevops/vote:v1 again",
+      "run": "kubectl --context kind-kcna-m4 get deployment vote -o wide",
+      "assert": { "contains": "schoolofdevops/vote:v1" },
+      "weight": 2,
+      "hint": "Steps m4-11 to m4-13. Read the IMAGES column of kubectl get deployment vote -o wide. If it shows v2, run kubectl rollout undo again.",
+      "needs": "live"
+    },
+    {
+      "id": "two-replicasets",
+      "describe": "two ReplicaSets exist for the vote Deployment",
+      "run": "kubectl --context kind-kcna-m4 get replicaset -l app=vote -o name | wc -l | tr -d ' '",
+      "assert": { "matches": "^2$" },
+      "weight": 2,
+      "hint": "Step m4-07 changes the image and creates the second ReplicaSet. Run kubectl get replicaset -l app=vote and expect two rows.",
+      "needs": "live"
+    },
+    {
+      "id": "history-has-revisions",
+      "describe": "rollout history lists at least two revisions",
+      "run": "kubectl --context kind-kcna-m4 rollout history deployment/vote | grep -c '^[0-9]'",
+      "assert": { "matches": "^[2-9]$" },
+      "weight": 1,
+      "hint": "Steps m4-07 and m4-10. kubectl rollout history deployment/vote lists one row per revision.",
+      "needs": "live"
+    },
+    {
+      "id": "three-pods-running",
+      "describe": "three vote Pods are Running",
+      "run": "kubectl --context kind-kcna-m4 get pods -l app=vote --field-selector=status.phase=Running -o name | wc -l | tr -d ' '",
+      "assert": { "matches": "^3$" },
+      "weight": 1,
+      "hint": "Steps m4-03 and m4-12. Run kubectl get pods -l app=vote and read STATUS for each Pod.",
+      "needs": "live"
+    }
+  ]
+}

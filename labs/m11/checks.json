@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "id": "argocd-ready",
+      "describe": "the Argo CD server Deployment is Available",
+      "run": "kubectl --context kind-kcna-m11 -n argocd get deployment argocd-server -o jsonpath='{.status.availableReplicas}'",
+      "assert": { "matches": "^[1-9]$" },
+      "weight": 2,
+      "hint": "Steps m11-03 and m11-04. Run kubectl -n argocd get pods and read STATUS. Describe a Pod that is not Running and read its Events.",
+      "needs": "live"
+    },
+    {
+      "id": "application-synced",
+      "describe": "the Application vote reports Synced",
+      "run": "kubectl --context kind-kcna-m11 -n argocd get application vote",
+      "assert": { "contains": "Synced" },
+      "weight": 2,
+      "hint": "Steps m11-05 and m11-06. Read the SYNC STATUS column. If it shows Unknown, the repository does not hold m11/vote yet; run kubectl -n argocd describe application vote and read the Conditions.",
+      "needs": "live"
+    },
+    {
+      "id": "vote-ready",
+      "describe": "the vote Deployment has 2 ready replicas",
+      "run": "kubectl --context kind-kcna-m11 get deployment vote -o jsonpath='{.status.readyReplicas}'",
+      "assert": { "matches": "^2$" },
+      "weight": 2,
+      "hint": "Steps m11-07 and m11-08. Run kubectl get deployment vote and read READY.",
+      "needs": "live"
+    },
+    {
+      "id": "self-heal-reverted",
+      "describe": "the hand change to 5 replicas was reverted to the 2 that Git holds",
+      "run": "kubectl --context kind-kcna-m11 get deployment vote -o jsonpath='{.spec.replicas}'",
+      "assert": { "matches": "^2$" },
+      "weight": 3,
+      "hint": "Steps m11-09 and m11-10. Read DESIRED replicas after scaling to 5. If it stays 5, check selfHeal in kubectl -n argocd get application vote -o yaml.",
+      "needs": "live"
+    }
+  ]
+}
