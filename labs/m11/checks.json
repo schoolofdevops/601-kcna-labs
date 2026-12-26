@@ -15,7 +15,7 @@
       "run": "kubectl --context kind-kcna-m11 -n argocd get application vote",
       "assert": { "contains": "Synced" },
       "weight": 2,
-      "hint": "Steps m11-05 and m11-06. Read the SYNC STATUS column. If it shows Unknown, the repository does not hold m11/vote yet; run kubectl -n argocd describe application vote and read the Conditions.",
+      "hint": "Steps m11-05 and m11-06. Read the SYNC STATUS column. If it shows Unknown, the repository does not hold labs/m11/vote yet; run kubectl -n argocd describe application vote and read the Conditions.",
       "needs": "live"
     },
     {

@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://github.com/schoolofdevops/601-kcna-labs.git
     targetRevision: HEAD
-    path: m11/vote
+    path: labs/m11/vote
   destination:
     server: https://kubernetes.default.svc
     namespace: default
